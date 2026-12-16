@@ -29,11 +29,11 @@ use windows::Win32::{
     System::Ole::RevokeDragDrop,
     UI::{
         Input::Ime::{HIMC, ImmAssociateContextEx},
-        WindowsAndMessaging::{GetWindowPlacement, WINDOWPLACEMENT},
+        WindowsAndMessaging::WINDOWPLACEMENT,
     },
 };
 
-use crate::{WindowsWindow, WindowsWindowInner};
+use crate::{WindowsWindow, WindowsWindowInner, fast::screen_placement::screen_placement};
 
 /// How far a window's teardown has gone.
 #[derive(Default)]
@@ -59,7 +59,7 @@ pub(crate) fn on_destroy(teardown: &Teardown, hwnd: HWND) {
         length: std::mem::size_of::<WINDOWPLACEMENT>() as u32,
         ..Default::default()
     };
-    if unsafe { GetWindowPlacement(hwnd, &mut placement) }
+    if unsafe { screen_placement(hwnd, &mut placement) }
         .log_err()
         .is_some()
     {
@@ -122,7 +122,7 @@ pub(crate) fn disassociate_ime(window: &WindowsWindowInner, hwnd: HWND) {
     }
 }
 
-/// `GetWindowPlacement`, for `WindowsWindowState::calculate_window_bounds`.
+/// `screen_placement`, for `WindowsWindowState::calculate_window_bounds`.
 /// After `WM_DESTROY` it gives the placement the window had then, so GPUI
 /// still takes its restore bounds and whether it was maximized from it.
 ///
@@ -138,7 +138,7 @@ pub(crate) unsafe fn window_placement(
         *placement = teardown.placement.get();
         return Ok(());
     }
-    unsafe { GetWindowPlacement(hwnd, placement) }
+    unsafe { screen_placement(hwnd, placement) }
 }
 
 /// Spawns a fullscreen task that starts only if `WM_DESTROY` has yet to run.
