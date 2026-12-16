@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { inventory, unescape, type Reference } from './translation-inventory.ts';
+import { writeChart } from './readme-chart.ts';
 import { readLedger } from './ledger.ts';
 import { vscodeSrc } from './vscode-src.ts';
 
@@ -53,20 +54,26 @@ if (import.meta.main) {
 	writeMessageWhitespace(ownPacks, index);
 	const packs = [...(await Promise.all(packIds.map(languagePack))), ...ownPacks];
 
+	const rows = packs.map(pack => ({
+		label: pack.name,
+		done: coverage(sites, pack.contents).translated,
+		total: routed.length,
+	}));
+	writeChart('translation', { label: 'UI sites that check the language pack', done: routed.length, total: matched },
+		'Sites with a nonempty entry among those that check the pack', rows);
 	const lines = [
-		`**RSCode checks the selected language pack at ${routed.length} of ${matched} detected UI sites (${percent(routed.length, matched)}%).** A command in the palette and the same command in a menu count separately. Across ${distinct.size} distinct English messages, ${lookedUp} have at least one lookup.`,
+		`![RSCode checks the language pack at ${routed.length} of ${matched} detected UI sites.](port/assets/translation.svg)`,
 		'',
-		`These estimates match the port against VS Code ${version} and skip features marked removed or inapplicable in the ledger. The [offline inventory](port/tools/readme-translation.ts) flags ${matched - routed.length} possible missing lookups. Another ${review} unmatched strings await review and are excluded from both percentages. Run \`bun port/tools/readme-translation.ts --inventory\` to see each use.`,
+		`A command in the palette and the same command in a menu count separately. Of ${distinct.size} distinct English messages, ${lookedUp} have at least one lookup. A pack entry can keep the English wording.`,
 		'',
-		'Pack coverage counts sites with a nonempty entry, even when the pack keeps the English wording. Estimated UI coverage divides that count by all matched sites. Both estimates cover the core UI and exclude extension-supplied text. Packs come from Open VSX or ship with RSCode (`port/extensions/language-pack-*`).',
+		'<details><summary>Language packs and counting method</summary>',
 		'',
-		'| Language | Version | Pack coverage | Estimated UI coverage |',
-		'|---|---|---:|---|',
+		`The [offline inventory](port/tools/readme-translation.ts) compares the core UI with VS Code ${version}. It skips extension text and parts marked removed or inapplicable. It flags ${matched - routed.length} possible missing lookups and excludes ${review} unmatched strings pending review. Run \`bun port/tools/readme-translation.ts --inventory\` to see each use.`,
+		'',
+		...packs.map((pack, i) => `- ${pack.name} (\`${pack.locale}\`, v${pack.version}) · ${rows[i].done} of ${routed.length} sites`),
+		'',
+		'</details>',
 	];
-	for (const pack of packs) {
-		const translated = coverage(sites, pack.contents).translated;
-		lines.push(`| ${pack.name} (${pack.locale}) | ${pack.version} | ${translated} / ${routed.length} (${percent(translated, routed.length)}%) | ${bar(translated, matched)} |`);
-	}
 
 	const readmePath = join(root, 'README.md');
 	const readme = readFileSync(readmePath, 'utf8');
@@ -236,14 +243,4 @@ function files(folder: string, extension: string): string[] {
 		}
 	}
 	return found;
-}
-
-function percent(done: number, all: number) {
-	return Math.round((done / all) * 1000) / 10;
-}
-
-function bar(done: number, all: number) {
-	const coverage = percent(done, all);
-	const filled = Math.floor(coverage / 5);
-	return `\`${'█'.repeat(filled)}${'░'.repeat(20 - filled)}\` ${coverage}%`;
 }
