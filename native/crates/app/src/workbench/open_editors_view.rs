@@ -119,9 +119,13 @@ impl Workbench {
     /// context keys (`handleContextKeys`); the commands get the editor's resource and `{ groupId, editorIndex }`, a
     /// group row `{}` and `{ groupId }`. The row's group is activated first, as the port's commands act on it.
     fn show_open_editors_context_menu(&mut self, position: usize, row: Row, pointer: gpui::Point<gpui::Pixels>, window: &mut Window, cx: &mut Context<Self>) {
-        let group = match row {
-            Row::Group(group, _) | Row::Editor(group, _) => group,
+        let (group, open) = match row {
+            Row::Group(group, _) => (group, self.editors.is_open_group(group)),
+            Row::Editor(group, index) => (group, self.editors.has_editor(group, index)),
         };
+        if !open {
+            return;
+        }
         self.activate_group(group);
         self.editors_changed(cx);
         self.open_editors_focused_row = Some(position);
@@ -155,8 +159,16 @@ impl Workbench {
 
     /// editor.ts `preventEditorClose` with `EditorCloseMethod.MOUSE`: a sticky editor stays on a middle click while
     /// `workbench.editor.preventPinnedEditorClose` is `mouse` or `keyboardAndMouse`.
-    pub(super) fn prevents_mouse_close(&self, editor: &crate::editor::OpenEditor) -> bool {
+    fn prevents_mouse_close(&self, editor: &crate::editor::OpenEditor) -> bool {
         editor.sticky && matches!(self.setting("workbench.editor.preventPinnedEditorClose").as_str(), Some("mouse" | "keyboardAndMouse"))
+    }
+
+    /// multiEditorTabsControl.ts `AUXCLICK` and openEditorsView.ts `onMouseMiddleClick` on the active group's editor at
+    /// `index`, which may have closed since the frame that drew it.
+    pub(super) fn close_editor_on_middle_click(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if self.editors.editors.get(index).is_some_and(|editor| !self.prevents_mouse_close(editor)) {
+            drop(self.close_editors(vec![index], window, cx));
+        }
     }
 
     /// The list commands (listCommands.ts) on the Open Editors list: focus moves and reveals, Enter opens the focused
@@ -314,6 +326,9 @@ impl Workbench {
                     .cursor_pointer()
                     .on_click(cx.listener(move |workbench, _: &gpui::ClickEvent, window, cx| {
                         cx.stop_propagation();
+                        if !workbench.editors.is_open_group(group) {
+                            return;
+                        }
                         workbench.activate_group(group);
                         drop(workbench.execute_command(command, Vec::new(), window, cx));
                     })),
@@ -385,6 +400,9 @@ impl Workbench {
             .when(dirty, |action| action.relative().invisible().group_hover(name.clone(), |action| action.visible()))
             .on_click(cx.listener(move |workbench, _: &gpui::ClickEvent, window, cx| {
                 cx.stop_propagation();
+                if !workbench.editors.has_editor(group, index) {
+                    return;
+                }
                 workbench.activate_group(group);
                 match sticky {
                     true => drop(workbench.execute_command("workbench.action.unpinEditor", vec![json!({ "groupId": group, "editorIndex": index })], window, cx)),
@@ -406,6 +424,9 @@ impl Workbench {
             .children(badge)
             .child(self.editor_title_hover(("open-editors-hover", position), editor))
             .on_click(cx.listener(move |workbench, event: &gpui::ClickEvent, window, cx| {
+                if !workbench.editors.has_editor(group, index) {
+                    return;
+                }
                 workbench.focus_group(group, window, cx);
                 workbench.editors.activate(index);
                 if event.click_count() == 2 {
@@ -417,9 +438,9 @@ impl Workbench {
             .on_mouse_down(MouseButton::Right, cx.listener(move |workbench, event: &MouseDownEvent, window, cx| workbench.show_open_editors_context_menu(position, Row::Editor(group, index), event.position, window, cx)))
             // `onMouseMiddleClick`: closes the editor unless `workbench.editor.preventPinnedEditorClose` keeps it.
             .on_mouse_up(MouseButton::Middle, cx.listener(move |workbench, _: &gpui::MouseUpEvent, window, cx| {
-                workbench.activate_group(group);
-                if !workbench.prevents_mouse_close(&workbench.editors.editors[index]) {
-                    drop(workbench.close_editors(vec![index], window, cx));
+                if workbench.editors.has_editor(group, index) {
+                    workbench.activate_group(group);
+                    workbench.close_editor_on_middle_click(index, window, cx);
                 }
             }))
             .on_drag(self.dragged_tab(group, index, cx), |dragged, _, _, cx| cx.new(|_| dragged.clone()))
@@ -443,6 +464,7 @@ impl Workbench {
         let drop = self.color("list.dropBackground");
         div()
             .id(("open-editors-row", position))
+            .debug_selector(move || format!("open-editors-row-{position}"))
             .group(name.clone())
             .relative()
             .flex_none()

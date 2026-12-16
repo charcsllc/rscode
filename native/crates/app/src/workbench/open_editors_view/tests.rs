@@ -5,7 +5,7 @@ use config::registry::Registry;
 use config::service::{Settings, Target};
 
 use exthost::scan::scan_extension;
-use gpui::{TestAppContext, VisualTestContext};
+use gpui::{Modifiers, MouseButton, TestAppContext, VisualTestContext};
 use serde_json::json;
 
 use super::Row;
@@ -172,4 +172,53 @@ fn rows_show_the_open_editors_menu(cx: &mut TestAppContext) {
     workbench.update_in(cx, |workbench, window, cx| drop(workbench.execute_command("explorer.openToSide", vec![a], window, cx)));
     cx.run_until_parked();
     assert_eq!(names(&workbench, cx), ["GROUP 1", "b.txt", "a.txt", "GROUP 2", "b.txt", "a.txt"], "Open to the Side opens in the group beside");
+}
+
+/// rscode#867: the window shows the last frame, so a click can reach a tab or a row whose editor has closed since.
+/// multiEditorTabsControl.ts looks the editor up on the event (`getEditorByIndex`) and does nothing without one.
+#[gpui::test]
+fn a_click_on_an_editor_closed_since_the_last_frame_does_nothing(cx: &mut TestAppContext) {
+    let (dir, workbench, cx) = workbench_with("closed", &["a.txt"], cx);
+    workbench.update_in(cx, |workbench, window, cx| drop(workbench.execute_command("workbench.files.action.focusOpenEditorsView", vec![], window, cx)));
+    for target in ["editor-tab-0", "tab-action-0", "open-editors-row-0"] {
+        for button in [MouseButton::Left, MouseButton::Middle, MouseButton::Right] {
+            workbench.update_in(cx, |workbench, window, cx| workbench.open_file(dir.join("a.txt"), true, window, cx));
+            cx.run_until_parked();
+            let at = cx.debug_bounds(target).expect(target).center();
+            cx.simulate_mouse_move(at, None, Modifiers::default());
+            // No `notify`: the next frame has not drawn yet.
+            let close = |cx: &mut VisualTestContext| {
+                workbench.update(cx, |workbench, _| workbench.editors.close(0));
+                assert!(cx.debug_bounds(target).is_some(), "the last frame still shows {target}");
+            };
+            // A right click acts on its press, the others on their release.
+            if button == MouseButton::Right {
+                close(cx);
+            }
+            cx.simulate_mouse_down(at, button, Modifiers::default());
+            if button != MouseButton::Right {
+                close(cx);
+            }
+            cx.simulate_mouse_up(at, button, Modifiers::default());
+            workbench.read_with(cx, |workbench, _| {
+                assert!(workbench.editors.editors.is_empty());
+                assert!(workbench.context_menu.is_none(), "{target} has no menu");
+            });
+        }
+    }
+}
+
+/// multiEditorTabsControl.ts `onDrop`: a tab that closed while it was dragged has nothing to move.
+#[gpui::test]
+fn a_tab_closed_during_its_drag_moves_nothing(cx: &mut TestAppContext) {
+    let (_dir, workbench, cx) = workbench_with("closed-drag", &["a.txt"], cx);
+    workbench.update_in(cx, |workbench, window, cx| {
+        let group = workbench.editors.id;
+        let dragged = workbench.dragged_tab(group, 0, cx);
+        workbench.editors.close(0);
+        workbench.move_dragged_tab(&dragged, group, None, window, cx);
+        workbench.drop_tab_at_end(&dragged, group, window, cx);
+        workbench.move_dragged_tab(&dragged, group + 1, Some(0), window, cx);
+        assert!(workbench.editors.editors.is_empty());
+    });
 }

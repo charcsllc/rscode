@@ -1541,6 +1541,16 @@ impl EditorGroup {
         }
     }
 
+    pub fn is_open_group(&self, id: u32) -> bool {
+        id == self.id || self.group(id).is_some()
+    }
+
+    /// Whether the tab or row drawn for an editor still has it (`getEditorByIndex`): the window shows the last frame,
+    /// and the editor may have closed since.
+    pub fn has_editor(&self, group: u32, index: usize) -> bool {
+        self.is_open_group(group) && index < self.group_tabs(group).0.len()
+    }
+
     /// The model a group's code editor edits, as `active` answers for the active group, and its viewport.
     pub fn group_active(&self, id: u32) -> Option<(&OpenEditor, Viewport)> {
         let Some(group) = self.group(id) else { return self.pane_editor().map(|editor| (editor, self.viewport)) };

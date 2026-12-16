@@ -227,6 +227,9 @@ impl Workbench {
     /// stays inactive; the commands get its resource and `{ groupId, editorIndex }`. Focus goes back to the group.
     /// `anchor` is the pointer, or the tab itself for Shift+F10.
     pub(super) fn show_tab_context_menu(&mut self, index: usize, anchor: Bounds<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.editors.has_editor(self.editors.id, index) {
+            return;
+        }
         let editors = &self.editors.editors;
         let mut context = self.key_context(window);
         let editor_keys = [

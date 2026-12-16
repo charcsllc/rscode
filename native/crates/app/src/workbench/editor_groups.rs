@@ -1078,7 +1078,7 @@ impl Workbench {
     /// multiEditorTabsControl.ts: a tab dropped on the add tab button goes after the last tab.
     pub(super) fn drop_tab_at_end(&mut self, dragged: &DraggedTab, group: u32, window: &mut Window, cx: &mut Context<Self>) {
         self.editor_groups.drop_target = None;
-        let count = self.with_group(group, |workbench| workbench.editors.editors.len());
+        let count = self.editors.group_tabs(group).0.len();
         self.move_dragged_tab(dragged, group, Some(count), window, cx);
     }
 
@@ -1322,6 +1322,10 @@ impl Workbench {
         // A tab of another window's workbench is a resource drop there (dnd.ts `ResourcesDropHandler`): its file opens.
         if !dragged.is_from(cx.entity_id()) {
             return self.drop_external_paths(dragged.resource.iter().cloned().collect(), target, window, cx);
+        }
+        // The tab or the target group may have closed during the drag (`onDrop` looks the group up by its id).
+        if !self.editors.has_editor(dragged.group, dragged.index) || !self.editors.is_open_group(target) {
+            return;
         }
         if dragged.group == target {
             self.with_group(target, |workbench| workbench.editors.move_editor(dragged.index, index.unwrap_or(usize::MAX)));

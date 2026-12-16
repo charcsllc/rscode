@@ -397,9 +397,7 @@ impl Workbench {
             }))
             .on_mouse_down(MouseButton::Right, cx.listener(move |workbench, event: &MouseDownEvent, window, cx| workbench.show_tab_context_menu(index, super::editor_menus::point_anchor(event.position), window, cx)))
             .on_mouse_up(MouseButton::Middle, cx.listener(move |workbench, _: &gpui::MouseUpEvent, window, cx| {
-                if !workbench.prevents_mouse_close(&workbench.editors.editors[index]) {
-                    drop(workbench.close_editors(vec![index], window, cx));
-                }
+                workbench.close_editor_on_middle_click(index, window, cx);
             }))
     }
 
@@ -788,6 +786,9 @@ impl Workbench {
             .when(sticky, |close| close.child(self.hover_target(("tab-unpin-hover", index), super::hover::HoverContent::Text(crate::nls::localize_key(Some("vs/workbench/browser/parts/editor/editorActions#unpinEditor"), "Unpin Editor").into_owned()), super::hover::HoverOptions::managed())))
             .on_click(cx.listener(move |workbench, _, window, cx| {
                 cx.stop_propagation();
+                if !workbench.editors.has_editor(workbench.editors.id, index) {
+                    return;
+                }
                 match sticky {
                     true => drop(workbench.execute_command("workbench.action.unpinEditor", vec![json!({ "editorIndex": index })], window, cx)),
                     false => drop(workbench.close_editors(vec![index], window, cx)),
@@ -843,6 +844,9 @@ impl Workbench {
                 if event.is_keyboard() {
                     return workbench.focus_group(workbench.editors.id, window, cx);
                 }
+                if !workbench.editors.has_editor(workbench.editors.id, index) {
+                    return;
+                }
                 workbench.editors.activate(index);
                 if event.click_count() == 2 {
                     workbench.editors.pin(index);
@@ -855,9 +859,7 @@ impl Workbench {
             }))
             // multiEditorTabsControl.ts: a middle click closes the tab unless `preventPinnedEditorClose` keeps it.
             .on_mouse_up(MouseButton::Middle, cx.listener(move |workbench, _: &gpui::MouseUpEvent, window, cx| {
-                if !workbench.prevents_mouse_close(&workbench.editors.editors[index]) {
-                    drop(workbench.close_editors(vec![index], window, cx));
-                }
+                workbench.close_editor_on_middle_click(index, window, cx);
             }))
             .child(self.tab_hover(index))
             .when(active && !self.editor_groups.drawing_inactive, |tab| self.focusable_editor_tab(tab, cx))
