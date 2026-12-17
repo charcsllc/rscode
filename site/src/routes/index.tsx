@@ -73,7 +73,7 @@ function Page() {
           >
             Your VS Code extensions, settings and shortcuts, in a native app that opens in{" "}
             <b className="font-medium text-fg">under a second</b> and uses{" "}
-            <b className="font-medium text-fg">a sixth of the memory</b>.
+            <b className="font-medium text-fg">a fifth of the peak memory</b>.
           </p>
           <p className={`${rise} mt-8 flex flex-wrap gap-2.5 [animation-delay:180ms]`}>
             {platforms.map((platform) => (
@@ -83,7 +83,13 @@ function Page() {
           <p
             className={`${rise} mt-4 text-xs/[1.35] tracking-[0.005em] text-subtle [animation-delay:240ms]`}
           >
-            Free and open source, Apache-2.0. Extensions from Open VSX.
+            <a
+              href={`${repo}#install-from-the-terminal`}
+              className="text-fg/70 underline-offset-3 hover:underline"
+            >
+              Terminal commands
+            </a>{" "}
+            · Free and open source, Apache-2.0. Extensions from Open VSX.
           </p>
         </section>
 
@@ -96,7 +102,7 @@ function Page() {
           </p>
           <p>
             Same look, keyboard, mouse, settings and extension API, checked part by part against the
-            upstream source: 411 of 442 covered parts match VS Code 1:1. AI features, Microsoft
+            upstream source: 412 of 442 covered parts match VS Code 1:1. AI features, Microsoft
             services, telemetry and remote are left out on purpose.
           </p>
           <p>

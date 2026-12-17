@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/rokartur/rscode/releases/latest"><b>Download</b></a>
+  <a href="#download"><b>Download</b></a>
   &nbsp;·&nbsp;
   <a href="#benchmark">Benchmark</a>
   &nbsp;·&nbsp;
@@ -27,11 +27,11 @@
 ## Coverage
 
 <!-- coverage:start -->
-![646 of 677 items done. 411 of the 442 parts of VS Code 1.151.0 the port covers match upstream 1:1.](port/assets/coverage.svg)
+![647 of 677 items done. 412 of the 442 parts of VS Code 1.151.0 the port covers match upstream 1:1.](port/assets/coverage.svg)
 
 The [ledger](port/ledger.md) tracks 442 parts and 235 milestone tasks. A part matches VS Code 1:1 when upstream tests or a named check against VS Code pass. The count excludes 156 parts left out by design.
 
-<details><summary>31 parts with open gaps · Area and milestone details</summary>
+<details><summary>30 parts with open gaps · Area and milestone details</summary>
 
 Each part counts once, even when several issues describe its gaps.
 
@@ -41,6 +41,7 @@ Each part counts once, even when several issues describe its gaps.
 - `platform/files` · 2 gaps · [#631](https://github.com/rokartur/rscode/issues/631), [#301](https://github.com/rokartur/rscode/issues/301)
 - `platform/globalKeybindings` · 2 gaps
 - `workbench/contrib/codeEditor` · 2 gaps · [#370](https://github.com/rokartur/rscode/issues/370), [#326](https://github.com/rokartur/rscode/issues/326)
+- `workbench/contrib/scm` · 2 gaps
 - `workbench/parts/editor` · 2 gaps · [#601](https://github.com/rokartur/rscode/issues/601), [#341](https://github.com/rokartur/rscode/issues/341)
 - `workbench/parts/titlebar` · 2 gaps · [#282](https://github.com/rokartur/rscode/issues/282), [#564](https://github.com/rokartur/rscode/issues/564)
 - `workbench/services/themes` · 2 gaps · [#367](https://github.com/rokartur/rscode/issues/367), [#336](https://github.com/rokartur/rscode/issues/336)
@@ -57,8 +58,6 @@ Each part counts once, even when several issues describe its gaps.
 - `seam/bun-runtime` · 1 gap · [#226](https://github.com/rokartur/rscode/issues/226)
 - `workbench/contrib/customEditor` · 1 gap · [#172](https://github.com/rokartur/rscode/issues/172)
 - `workbench/contrib/markers` · 1 gap · [#451](https://github.com/rokartur/rscode/issues/451)
-- `workbench/contrib/scm` · 1 gap · [#618](https://github.com/rokartur/rscode/issues/618)
-- `workbench/contrib/search` · 1 gap · [#746](https://github.com/rokartur/rscode/issues/746)
 - `workbench/contrib/testing` · 1 gap · [#466](https://github.com/rokartur/rscode/issues/466)
 - `workbench/parts/views` · 1 gap · [#452](https://github.com/rokartur/rscode/issues/452)
 - `workbench/services/contextmenu` · 1 gap · [#716](https://github.com/rokartur/rscode/issues/716)
@@ -70,7 +69,7 @@ Each part counts once, even when several issues describe its gaps.
 **Parts by area**
 
 - Built-in extensions: languages, themes, Git, Markdown, npm · 89 verified, 1 with gaps, 6 left out
-- Workbench features: debug, Git, terminal, search, settings, extensions view · 65 verified, 8 with gaps, 34 left out
+- Workbench features: debug, Git, terminal, search, settings, extensions view · 66 verified, 7 with gaps, 34 left out
 - Platform services: files, configuration, keybindings, windows, updates · 61 verified, 8 with gaps, 43 left out
 - Workbench services: editors, views, layout, themes, storage · 60 verified, 7 with gaps, 30 left out
 - Extension API: the calls extensions make into the editor · 57 verified, 2 with gaps, 31 left out
@@ -104,7 +103,7 @@ A command in the palette and the same command in a menu count separately. Of 559
 
 <details><summary>Language packs and counting method</summary>
 
-The [offline inventory](port/tools/readme-translation.ts) compares the core UI with VS Code 1.150.0. It skips extension text and parts marked removed or inapplicable. It flags 535 possible missing lookups and excludes 2171 unmatched strings pending review. Run `bun port/tools/readme-translation.ts --inventory` to see each use.
+The [offline inventory](port/tools/translation/readme-translation.ts) compares the core UI with VS Code 1.150.0. It skips extension text and parts marked removed or inapplicable. It flags 535 possible missing lookups and excludes 2171 unmatched strings pending review. Run `bun port/tools/translation/readme-translation.ts --inventory` to see each use.
 
 - 中文(繁體) (`zh-tw`, v1.148.0) · 7069 of 7162 sites
 - 中文(简体) (`zh-cn`, v1.148.0) · 7069 of 7162 sites
@@ -127,22 +126,106 @@ The [offline inventory](port/tools/readme-translation.ts) compares the core UI w
 
 ## Cost
 
-Available logs for Claude Code, Codex and Antigravity cover 149,399 model calls across 2,027 sessions from November 23 to December 16, 2026. The [estimated cost by tool and model](port/results/cost.md) totals **$10,726** at OpenRouter list prices.
+Available logs for Claude Code, Codex and Antigravity cover 149,399 model calls across 2,027 sessions from November 23 to December 16, 2026. The [estimated cost by tool and model](port/results/project/cost.md) totals **$10,726** at OpenRouter list prices.
 
 ![Reading 18.1 billion cached tokens cost $3,653. At the full input price the same tokens would cost $74,018.](port/assets/cost.svg)
 
 ## Download
 
+**[Download the latest release](https://github.com/rokartur/rscode/releases/latest)** · [All releases and Insiders](https://github.com/rokartur/rscode/releases)
+
 > [!WARNING]
-> Download RSCode only from the [official releases](https://github.com/rokartur/rscode/releases) or [rscode.app](https://rscode.app). `rscode.dev` and `rscode.org` are not affiliated with this project in any way: do not download or run any files from those domains.
+> Only download RSCode from [GitHub Releases](https://github.com/rokartur/rscode/releases) or [rscode.app](https://rscode.app). Avoid `rscode.dev` and `rscode.org`. Neither domain is affiliated with this project.
 
-[Releases](https://github.com/rokartur/rscode/releases):
+### Install from the terminal
 
-- macOS: `darwin-arm64` for Apple silicon, `darwin-x64` for Intel. Signed, notarized, updates itself. Or install with [Homebrew](https://brew.sh): `brew install --cask rscode`.
-- Linux: `linux-x64` and `linux-arm64` Debian packages (`.deb`), RPM packages (`.rpm`), archives (`.tar.gz`) and AppImages (`.AppImage`), glibc 2.39 or newer: Ubuntu 24.04, Debian 13. The `.deb` and the `.rpm` install what they need and put `rscode` on PATH (`sudo apt install ./RSCode-<version>-linux-x64.deb`, `sudo dnf install ./RSCode-<version>-linux-x64.rpm`); the archive and the AppImage need WebKitGTK 4.1, GTK 3 and OpenSSL 3 installed (Ubuntu, Debian: `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0t64 libssl3t64`; Fedora: `sudo dnf install webkit2gtk4.1 gtk3 'libssl.so.3()(64bit)'`). A preview: webviews in X11 sessions only (WebKitGTK 4.1), no self-update, the rest in the "M23 Linux" rows of [port/ledger.md](port/ledger.md).
-- Windows: `win32-x64` and `win32-arm64` user setups (`RSCodeUserSetup-<arch>-<version>.exe`) and zips. The release workflow signs the installer and the copy of `rscode.exe` in both packages. Earlier downloads are unsigned. SmartScreen may still warn on a new release. The user setup adds `rscode` to PATH and updates itself; the zip links to the download.
-- Flatpak and Snap previews are available as build targets in the [Linux workflow](.github/workflows/linux.yml). See [local installation and permissions](docs/packaging.md#flatpak-and-snap-previews). Store publication is pending.
-- Nix: [flake.nix](flake.nix) packages the Linux archives and moves to each release once that release builds ([update-flake.yml](.github/workflows/update-flake.yml)). Run it with `nix run github:rokartur/rscode`, or install `packages.<system>.default` from a NixOS or Home Manager configuration.
+The [interactive installer](site/install.py) detects your operating system and CPU (x64 or ARM64). It requires curl and Python 3.10+.
+
+**macOS and Linux**
+
+```sh
+curl -fsSL https://rscode.app/install | python3 -I -
+```
+
+**Windows PowerShell**
+
+```powershell
+curl.exe -fsSL https://rscode.app/install | py -3 -I -
+```
+
+The installer shows download progress and checks direct downloads against the SHA-256 digest on GitHub Releases. Set `NO_COLOR=1` to disable terminal colors.
+
+| System | Installation |
+| --- | --- |
+| macOS | Uses Homebrew when available. Otherwise, verifies the app signature and moves RSCode into Applications. |
+| Windows | Checks WinGet for the exact package, then tries Scoop. If neither is available, saves User Setup in Downloads for you to run. |
+| Linux | Uses APT on Debian 13+ and Ubuntu 24.04+, DNF on Fedora and Nix on NixOS. On other distributions, choose AppImage, DEB, RPM, Flatpak, Snap or Nix. |
+
+<details>
+<summary>Install directly with a package manager</summary>
+
+**macOS · [Homebrew](https://formulae.brew.sh/cask/rscode)**
+
+```sh
+brew install --cask rscode
+```
+
+**Windows · [Scoop](https://scoop.sh/)**
+
+```powershell
+scoop bucket add extras
+scoop install extras/rscode
+```
+
+**Linux · Run with [Nix](flake.nix)**
+
+```sh
+nix run github:rokartur/rscode
+```
+
+</details>
+
+<details>
+<summary><b>Linux</b> · Manual installation and other packages</summary>
+
+Download the package for your architecture. In the download directory, run the matching command with your filename in place of the x64 example. Both installers resolve dependencies and add `rscode` to your PATH.
+
+**Debian 13 / Ubuntu 24.04 or newer**
+
+```sh
+sudo apt install ./RSCode-1.151.0.1-linux-x64.deb
+```
+
+**Fedora**
+
+```sh
+sudo dnf install ./RSCode-1.151.0.1-linux-x64.rpm
+```
+
+For AppImage and `.tar.gz`, install WebKitGTK 4.1, GTK 3 and OpenSSL 3 first.
+
+```sh
+# Debian / Ubuntu
+sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0t64 libssl3t64
+```
+
+```sh
+# Fedora
+sudo dnf install webkit2gtk4.1 gtk3 'libssl.so.3()(64bit)'
+```
+
+Linux webviews require X11. The preview has no built-in updater. See [Flatpak and Snap installation](docs/packaging.md#flatpak-and-snap-previews) or use `packages.<system>.default` from the [flake](flake.nix) with NixOS or Home Manager.
+
+</details>
+
+<details>
+<summary><b>Windows and macOS</b> · Updates and signature checks</summary>
+
+The macOS app and Windows User Setup update automatically. User Setup also adds `rscode` to your PATH. The portable Windows ZIP links to the latest download.
+
+The Windows release workflow signs the installer and `rscode.exe` in both packages. Earlier builds are unsigned. SmartScreen may warn about a new release. [Verify a Windows download](SECURITY.md#verify-a-windows-download).
+
+</details>
 
 ## Build
 
@@ -156,14 +239,14 @@ Rust (stable) with [cargo-gc](https://cargo-gc.leostera.dev) 0.2.0, [Bun](https:
 git clone --branch 1.151.0 --depth 1 https://github.com/microsoft/vscode upstream
 (cd upstream && npx -y pnpm@12.26.0 install && npx -y pnpm@12.26.0 run compile)
 cargo install cargo-gc --version 0.2.0 --locked
-bun port/tools/build-exthost
+bun port/tools/build/build-exthost
 (cd native && cargo gc build --release -p app)
 native/target/release/rscode
 ```
 
 [CI](.github/workflows/ci.yml) runs the ledger, README coverage and license checks, and `cargo test --workspace` on macOS arm64 and Linux x64 and arm64, on every push to main and pull request. Windows runs by hand in [windows.yml](.github/workflows/windows.yml) while it is paused.
 
-`port/tools/package-app` (macOS) and `port/tools/package-linux` make the release app. How the work is tracked and checked: [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md). Community rules: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+`port/tools/macos/package-app` (macOS) and `port/tools/linux/package-linux` make the release app. How the work is tracked and checked: [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md). Community rules: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## License
 
